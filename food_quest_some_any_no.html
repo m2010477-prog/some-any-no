@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍕 Food Quest: SOME · ANY · NO</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --tomato: #E8401C;
+  --cheese: #F5A623;
+  --lettuce: #4CAF50;
+  --sky: #29B6F6;
+  --cream: #FFFBF0;
+  --dark: #1A1A2E;
+  --card: #FFFFFF;
+  --shadow: 0 8px 32px rgba(26,26,46,0.13);
+  --radius: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Baloo 2', cursive;
+  background: #FFF8EE;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---- ANIMATED FOOD BG ---- */
+.food-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.food-bg span {
+  position: absolute;
+  font-size: 28px;
+  opacity: 0.07;
+  animation: floatFood linear infinite;
+  user-select: none;
+}
+@keyframes floatFood {
+  0%   { transform: translateY(110vh) rotate(0deg); }
+  100% { transform: translateY(-10vh) rotate(360deg); }
+}
+
+/* ---- TOP BAR ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--dark);
+  padding: 0 24px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+}
+
+.topbar-logo {
+  font-family: 'Lilita One', cursive;
+  font-size: 22px;
+  color: var(--cheese);
+  letter-spacing: 1px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar-progress-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.topbar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.5px;
+}
+
+.topbar-track {
+  height: 10px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.topbar-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #F5A623, #E8401C);
+  transition: width 0.7s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 0 10px rgba(245,166,35,0.6);
+  min-width: 4px;
+}
+
+.topbar-score {
+  font-family: 'Lilita One', cursive;
+  font-size: 20px;
+  color: var(--cheese);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.topbar-hearts {
+  font-size: 18px;
+  flex-shrink: 0;
+  letter-spacing: 2px;
+}
+
+/* ---- WRAPPER ---- */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+/* ---- SLIDE ---- */
+.slide { display: none; }
+.slide.active {
+  display: block;
+  animation: popIn 0.45s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- CARD ---- */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 36px 40px;
+  position: relative;
+  overflow: hidden;
+  border-top: 6px solid var(--accent, var(--cheese));
+}
+
+.card-stripe {
+  position: absolute;
+  top: 0; right: 0;
+  width: 160px; height: 160px;
+  border-radius: 0 0 0 160px;
+  background: var(--accent, var(--cheese));
+  opacity: 0.07;
+}
+
+/* ---- TASK HEADER ---- */
+.task-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.task-icon {
+  font-size: 56px;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+  animation: wobble 3s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%,100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+.task-meta {}
+
+.task-badge {
+  display: inline-block;
+  font-family: 'Lilita One', cursive;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  border-radius: 20px;
+  color: white;
+  background: var(--accent, var(--cheese));
+  margin-bottom: 6px;
+}
+
+.task-title {
+  font-family: 'Lilita One', cursive;
+  font-size: 26px;
+  color: var(--dark);
+  line-height: 1.15;
+}
+
+.task-subtitle {
+  font-size: 14px;
+  color: #888;
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+/* ---- SCAFFOLD / HINT BOX ---- */
+.scaffold {
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.scaffold-icon { font-size: 22px; flex-shrink: 0; margin-top: 1px; }
+
+.scaffold-green  { background: #E8F5E9; color: #2E7D32; border: 2px solid #A5D6A7; }
+.scaffold-blue   { background: #E3F2FD; color: #1565C0; border: 2px solid #90CAF9; }
+.scaffold-orange { background: #FFF3E0; color: #E65100; border: 2px solid #FFCC80; }
+.scaffold-pink   { background: #FCE4EC; color: #880E4F; border: 2px solid #F48FB1; }
+
+.scaffold em {
+  display: inline-block;
+  background: white;
+  border-radius: 8px;
+  padding: 1px 8px;
+  margin: 0 2px;
+  font-style: normal;
+  font-size: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* ---- THEORY SLIDE ---- */
+.theory-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+@media(max-width:580px){ .theory-grid { grid-template-columns: 1fr; } }
+
+.theory-block {
+  border-radius: 18px;
+  padding: 18px 16px;
+  text-align: center;
+}
+.tb-green  { background: #E8F5E9; border: 2.5px solid #66BB6A; }
+.tb-blue   { background: #E3F2FD; border: 2.5px solid #42A5F5; }
+.tb-red    { background: #FFEBEE; border: 2.5px solid #EF5350; }
+
+.tb-word {
+  font-family: 'Lilita One', cursive;
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+.tb-green .tb-word  { color: #2E7D32; }
+.tb-blue  .tb-word  { color: #1565C0; }
+.tb-red   .tb-word  { color: #C62828; }
+
+.tb-rule {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #444;
+}
+
+.tb-example {
+  margin-top: 8px;
+  font-size: 12px;
+  font-style: italic;
+  color: #666;
+  background: rgba(255,255,255,0.7);
+  border-radius: 10px;
+  padding: 5px 8px;
+}
+
+.memory-trick {
+  background: linear-gradient(135deg, #FFF9C4, #FFFDE7);
+  border: 2px dashed #F5A623;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #5D4037;
+  line-height: 1.55;
+  margin-top: 18px;
+}
+
+/* ---- BUTTON ROW ---- */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-check, .btn-next {
+  font-family: 'Lilita One', cursive;
+  font-size: 17px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+  letter-spacing: 0.5px;
+}
+.btn-check {
+  background: linear-gradient(135deg, var(--accent, var(--cheese)), color-mix(in srgb, var(--accent, var(--cheese)) 70%, #000));
+  color: white;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+}
+.btn-check:hover { transform: translateY(-2px) scale(1.03); }
+.btn-check:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-next {
+  background: var(--dark);
+  color: white;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  display: none;
+}
+.btn-next:hover { transform: translateY(-2px) scale(1.03); background: #2d2d4e; }
+
+.btn-start {
+  font-family: 'Lilita One', cursive;
+  font-size: 20px;
+  padding: 16px 44px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, #E8401C, #F5A623);
+  color: white;
+  box-shadow: 0 8px 24px rgba(232,64,28,0.4);
+  transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-start:hover { transform: translateY(-3px) scale(1.04); }
+
+/* ---- FEEDBACK ---- */
+.feedback-box {
+  display: none;
+  border-radius: 16px;
+  padding: 14px 20px;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  animation: fadeUp 0.3s ease both;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:none} }
+.fb-good { background: #E8F5E9; color: #1B5E20; border: 2px solid #A5D6A7; }
+.fb-ok   { background: #FFF3E0; color: #BF360C; border: 2px solid #FFCC80; }
+.fb-bad  { background: #FFEBEE; color: #B71C1C; border: 2px solid #FFCDD2; }
+
+/* ---- SENTENCE ROW ---- */
+.s-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dark);
+  background: #FAFAFA;
+  border: 2px solid #EEEEEE;
+  border-radius: 16px;
+  padding: 13px 18px;
+  margin-bottom: 10px;
+  transition: border-color 0.3s, background 0.3s;
+}
+.s-row .food-emoji { font-size: 22px; }
+.s-row.row-correct { border-color: #66BB6A; background: #F1F8E9; }
+.s-row.row-wrong   { border-color: #EF5350; background: #FFEBEE; animation: shake 0.4s; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)}
+}
+.s-row .row-num { color: #BBB; font-size: 13px; min-width: 20px; }
+
+/* ---- SELECT BLANK ---- */
+select.word-sel {
+  font-family: 'Baloo 2', cursive;
+  font-size: 16px;
+  font-weight: 800;
+  padding: 4px 28px 4px 10px;
+  border-radius: 10px;
+  border: 3px solid #DDDDDD;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath fill='%23999' d='M5 7L0 0h10z'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.25s;
+  color: var(--dark);
+}
+select.word-sel:focus { outline: none; border-color: var(--accent, var(--cheese)); box-shadow: 0 0 0 3px rgba(245,166,35,0.25); }
+select.word-sel.sel-correct { border-color: #66BB6A; background-color: #F1F8E9; color: #2E7D32; }
+select.word-sel.sel-wrong   { border-color: #EF5350; background-color: #FFEBEE; color: #C62828; }
+
+/* ---- OPTION BUTTONS ---- */
+.opt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+@media(max-width:480px){ .opt-grid { grid-template-columns: 1fr; } }
+
+.opt-btn {
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 13px 18px;
+  border-radius: 14px;
+  border: 3px solid #E8E8E8;
+  background: white;
+  color: var(--dark);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+  text-align: left;
+  line-height: 1.35;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--accent, var(--cheese)); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+.opt-btn.opt-correct { border-color: #66BB6A; background: #F1F8E9; color: #2E7D32; }
+.opt-btn.opt-wrong   { border-color: #EF5350; background: #FFEBEE; color: #C62828; }
+.opt-btn:disabled    { cursor: not-allowed; }
+
+/* ---- CHIP / DRAG ---- */
+.chip-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+  background: #F5F5F5;
+  border-radius: 18px;
+  margin-bottom: 16px;
+  min-height: 58px;
+  border: 2px dashed #DDD;
+}
+
+.word-chip {
+  font-family: 'Lilita One', cursive;
+  font-size: 17px;
+  padding: 8px 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(.34,1.56,.64,1);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  user-select: none;
+  border: 3px solid transparent;
+}
+.word-chip:hover:not(.chip-used) { transform: scale(1.08) translateY(-2px); }
+.word-chip.chip-some { background: #C8E6C9; color: #1B5E20; }
+.word-chip.chip-any  { background: #BBDEFB; color: #0D47A1; }
+.word-chip.chip-no   { background: #FFCDD2; color: #B71C1C; }
+.word-chip.chip-used { opacity: 0.3; pointer-events: none; }
+.word-chip.chip-selected { outline: 3px solid var(--dark); transform: scale(1.1) translateY(-3px); }
+
+.drop-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 34px;
+  border-radius: 10px;
+  border: 2.5px dashed #CCC;
+  background: #FAFAFA;
+  font-family: 'Lilita One', cursive;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+  vertical-align: middle;
+  padding: 0 8px;
+}
+.drop-slot:hover   { border-color: var(--accent, var(--cheese)); background: rgba(245,166,35,0.08); }
+.drop-slot.ds-some { border-style: solid; border-color: #43A047; background: #C8E6C9; color: #1B5E20; }
+.drop-slot.ds-any  { border-style: solid; border-color: #1E88E5; background: #BBDEFB; color: #0D47A1; }
+.drop-slot.ds-no   { border-style: solid; border-color: #E53935; background: #FFCDD2; color: #B71C1C; }
+.drop-slot.ds-correct { box-shadow: 0 0 0 3px #66BB6A; }
+.drop-slot.ds-wrong   { box-shadow: 0 0 0 3px #EF5350; animation: shake 0.4s; }
+
+/* ---- TRUE / FALSE ---- */
+.tf-item {
+  background: #FAFAFA;
+  border: 2px solid #EEE;
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
+  transition: border-color 0.3s, background 0.3s;
+}
+.tf-sentence {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+.tf-word { font-size: 20px; font-weight: 900; }
+.tf-word.w-some { color: #2E7D32; }
+.tf-word.w-any  { color: #1565C0; }
+.tf-word.w-no   { color: #C62828; }
+
+.tf-btns { display: flex; gap: 10px; }
+.tf-btn {
+  font-family: 'Lilita One', cursive;
+  font-size: 15px;
+  padding: 8px 22px;
+  border-radius: 12px;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.tf-btn.tb-yes { background: #C8E6C9; color: #1B5E20; border-color: #A5D6A7; }
+.tf-btn.tb-no  { background: #FFCDD2; color: #B71C1C; border-color: #EF9A9A; }
+.tf-btn:hover:not(:disabled) { transform: scale(1.05); }
+.tf-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.tf-btn.tb-picked-right { border-color: #2E7D32 !important; box-shadow: 0 0 0 3px rgba(46,125,50,0.3); }
+.tf-btn.tb-picked-wrong { border-color: #B71C1C !important; box-shadow: 0 0 0 3px rgba(183,28,28,0.3); animation: shake 0.4s; }
+.tf-item.tf-correct { border-color: #66BB6A; background: #F1F8E9; }
+.tf-item.tf-wrong   { border-color: #EF5350; background: #FFEBEE; }
+
+/* ---- SORT / CATEGORIZE ---- */
+.sort-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  background: #F5F5F5;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  min-height: 52px;
+  border: 2px dashed #DDD;
+}
+
+.sort-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+@media(max-width:560px){ .sort-columns { grid-template-columns: 1fr; } }
+
+.sort-col {
+  border-radius: 16px;
+  padding: 14px 12px;
+  min-height: 100px;
+  border: 3px dashed rgba(0,0,0,0.15);
+  transition: border-color 0.2s, background 0.2s;
+}
+.sort-col-head {
+  font-family: 'Lilita One', cursive;
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 10px;
+  padding: 6px 0;
+  border-radius: 10px;
+  color: white;
+}
+.col-some .sort-col-head { background: #43A047; }
+.col-any  .sort-col-head { background: #1E88E5; }
+.col-no   .sort-col-head { background: #E53935; }
+.col-some { background: #F1F8E9; border-color: #A5D6A7; }
+.col-any  { background: #E3F2FD; border-color: #90CAF9; }
+.col-no   { background: #FFEBEE; border-color: #EF9A9A; }
+
+.sort-col.drag-over { border-style: solid; box-shadow: 0 0 0 3px rgba(0,0,0,0.12); }
+
+.sort-chip {
+  display: inline-block;
+  font-family: 'Baloo 2', cursive;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin: 3px 4px;
+  cursor: pointer;
+  background: white;
+  border: 2px solid #DDD;
+  transition: all 0.18s;
+  user-select: none;
+}
+.sort-chip:hover { transform: scale(1.05); }
+.sort-chip.in-some { background: #C8E6C9; border-color: #66BB6A; color: #1B5E20; }
+.sort-chip.in-any  { background: #BBDEFB; border-color: #42A5F5; color: #0D47A1; }
+.sort-chip.in-no   { background: #FFCDD2; border-color: #EF5350; color: #B71C1C; }
+.sort-chip.sc-correct { box-shadow: 0 0 0 2px #43A047; }
+.sort-chip.sc-wrong   { box-shadow: 0 0 0 2px #E53935; }
+
+/* ---- REORDER ---- */
+.reorder-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px;
+  background: #F5F5F5;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  min-height: 52px;
+  border: 2px dashed #DDD;
+}
+.order-item {
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 7px 16px;
+  border-radius: 50px;
+  background: white;
+  border: 2.5px solid #DDD;
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.order-item:hover { border-color: var(--accent, var(--cheese)); background: #FFF9EE; transform: scale(1.04); }
+.order-item.oi-selected { background: var(--accent, var(--cheese)); color: white; border-color: var(--accent, var(--cheese)); transform: scale(1.07); }
+
+.reorder-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+  align-items: center;
+}
+.reorder-slot {
+  font-family: 'Baloo 2', cursive;
+  font-size: 15px;
+  font-weight: 700;
+  min-width: 70px;
+  padding: 7px 14px;
+  border-radius: 50px;
+  border: 2.5px dashed #CCC;
+  background: #FAFAFA;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #999;
+}
+.reorder-slot.rs-filled { border-style: solid; border-color: var(--accent, var(--cheese)); color: var(--dark); background: rgba(245,166,35,0.1); }
+.reorder-slot.rs-correct { border-color: #43A047; background: #C8E6C9; color: #1B5E20; }
+.reorder-slot.rs-wrong   { border-color: #E53935; background: #FFCDD2; color: #B71C1C; animation: shake 0.4s; }
+.slot-connector { color: #CCC; font-weight: 700; font-size: 14px; }
+
+/* ---- FILL-IN TEXT INPUT ---- */
+input.text-input {
+  font-family: 'Baloo 2', cursive;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 3px solid #DDD;
+  width: 90px;
+  text-align: center;
+  transition: border-color 0.25s;
+  color: var(--dark);
+  background: white;
+}
+input.text-input:focus { outline: none; border-color: var(--accent, var(--cheese)); box-shadow: 0 0 0 3px rgba(245,166,35,0.2); }
+input.text-input.ti-correct { border-color: #43A047; background: #C8E6C9; color: #1B5E20; }
+input.text-input.ti-wrong   { border-color: #E53935; background: #FFCDD2; color: #B71C1C; animation: shake 0.4s; }
+
+/* ---- SCORE POPUP ---- */
+.score-popup {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  font-family: 'Lilita One', cursive;
+  font-size: 28px;
+  color: var(--cheese);
+  pointer-events: none;
+  z-index: 9999;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  animation: scoreFloat 1.4s ease forwards;
+}
+@keyframes scoreFloat {
+  0%   { opacity: 1; transform: translateY(0) scale(1.2); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-60px) scale(0.8); }
+}
+
+/* ---- FINAL SCREEN ---- */
+.final-wrap {
+  text-align: center;
+  padding: 10px 0 20px;
+}
+.final-icon {
+  font-size: 96px;
+  display: block;
+  margin-bottom: 8px;
+  animation: trophyBounce 1.2s ease-in-out infinite;
+}
+@keyframes trophyBounce {
+  0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-12px) scale(1.05)}
+}
+.final-title {
+  font-family: 'Lilita One', cursive;
+  font-size: 38px;
+  margin-bottom: 6px;
+}
+.final-subtitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #666;
+  margin-bottom: 20px;
+}
+.final-stars {
+  font-size: 44px;
+  letter-spacing: 6px;
+  margin-bottom: 12px;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.07)}}
+.final-score {
+  font-family: 'Lilita One', cursive;
+  font-size: 22px;
+  color: #444;
+  margin-bottom: 24px;
+}
+.final-score strong { font-size: 40px; color: var(--dark); }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0 28px;
+}
+@media(max-width:480px){ .summary-grid { grid-template-columns: 1fr; } }
+
+.sum-block {
+  border-radius: 18px;
+  padding: 16px 12px;
+  text-align: center;
+}
+.sum-block.sb-green { background: #E8F5E9; border: 3px solid #66BB6A; }
+.sum-block.sb-blue  { background: #E3F2FD; border: 3px solid #42A5F5; }
+.sum-block.sb-red   { background: #FFEBEE; border: 3px solid #EF5350; }
+.sum-word { font-family: 'Lilita One', cursive; font-size: 28px; margin-bottom: 4px; }
+.sb-green .sum-word { color: #2E7D32; }
+.sb-blue  .sum-word { color: #1565C0; }
+.sb-red   .sum-word { color: #C62828; }
+.sum-desc { font-size: 13px; font-weight: 700; color: #555; line-height: 1.4; }
+
+/* ---- CONFETTI ---- */
+.confetti-piece {
+  position: fixed;
+  width: 10px; height: 10px;
+  top: -10px;
+  border-radius: 2px;
+  animation: confettiFall linear forwards;
+  z-index: 9999;
+  pointer-events: none;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* ---- LIVES BAR ---- */
+.lives-track {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.heart { font-size: 20px; transition: all 0.3s; }
+.heart.lost { filter: grayscale(1) opacity(0.3); transform: scale(0.8); }
+
+/* ---- STREAK ---- */
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(245,166,35,0.15);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cheese);
+  margin-left: auto;
+}
+
+/* ---- MISC ---- */
+.divider {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #EEE, transparent);
+  margin: 22px 0;
+}
+
+.correct-answer-reveal {
+  background: #E8F5E9;
+  border: 2px solid #66BB6A;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2E7D32;
+  margin-top: 8px;
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- Animated food BG -->
+<div class="food-bg" id="foodBg"></div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">🍕 Food Quest</div>
+  <div class="topbar-progress-wrap">
+    <div class="topbar-labels">
+      <span id="barLabel">Intro</span>
+      <span id="barPct">0%</span>
+    </div>
+    <div class="topbar-track">
+      <div class="topbar-fill" id="topbarFill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="topbar-score">⭐ <span id="topScore">0</span></div>
+  <div class="lives-track" id="livesTrack">
+    <span class="heart" id="h1">❤️</span>
+    <span class="heart" id="h2">❤️</span>
+    <span class="heart" id="h3">❤️</span>
+  </div>
+</div>
+
+<!-- MAIN WRAPPER -->
+<div class="wrapper">
+
+<!-- ======================================================
+     SLIDE 0 — INTRO / THEORY
+====================================================== -->
+<div class="slide active" id="slide-0">
+  <div class="card" style="--accent:#F5A623">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🍽️</div>
+      <div class="task-meta">
+        <div class="task-badge">Welcome</div>
+        <div class="task-title">SOME · ANY · NO</div>
+        <div class="task-subtitle">A food adventure awaits you!</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-orange">
+      <div class="scaffold-icon">🧠</div>
+      <div>Before we start — let's learn the secret recipe! Look at the three magic words below. Each one has a special job. Can you read the rules?</div>
+    </div>
+
+    <div class="theory-grid">
+      <div class="theory-block tb-green">
+        <div class="tb-word">SOME</div>
+        <div class="tb-rule">Use in <strong>positive (✔)</strong> sentences when something <em>IS</em> there.</div>
+        <div class="tb-example">"There are <u>some</u> apples." 🍎</div>
+      </div>
+      <div class="theory-block tb-blue">
+        <div class="tb-word">ANY</div>
+        <div class="tb-rule">Use in <strong>questions (?)</strong> and <strong>negatives (✘)</strong>.</div>
+        <div class="tb-example">"Are there <u>any</u> apples?" 🍎</div>
+      </div>
+      <div class="theory-block tb-red">
+        <div class="tb-word">NO</div>
+        <div class="tb-rule">Use in <strong>positive (✔)</strong> sentences when something is <em>NOT</em> there at all.</div>
+        <div class="tb-example">"There are <u>no</u> apples." 🍎</div>
+      </div>
+    </div>
+
+    <div class="memory-trick">
+      🔑 <strong>MEMORY TRICK:</strong> Think of a restaurant menu!
+      <br>✔️ "We have <strong>SOME</strong> pizza today!" → something IS there
+      <br>❓ "Do you have <strong>ANY</strong> pizza?" → asking a question
+      <br>✘ "We have <strong>NO</strong> pizza left." → nothing there at all
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-start" onclick="goTo(1)">Let's Go! 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 1 — TASK 1: Choose the right word (dropdown)
+====================================================== -->
+<div class="slide" id="slide-1">
+  <div class="card" style="--accent:#E8401C">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🍔</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 1 of 8</div>
+        <div class="task-title">Pick the right word!</div>
+        <div class="task-subtitle">Choose from the drop-down menu</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-green">
+      <div class="scaffold-icon">💡</div>
+      <div>Look at the sentence. Is it <em>✔ positive</em>, <em>? a question</em>, or <em>✘ negative</em>? That tells you which word to pick!</div>
+    </div>
+
+    <div id="t1-rows">
+      <div class="s-row" id="t1r1"><span class="row-num">1.</span> There are <select class="word-sel" id="s1-1"><option value="">___</option><option>some</option><option>any</option><option>no</option></select> sandwiches in the basket. 🥪</div>
+      <div class="s-row" id="t1r2"><span class="row-num">2.</span> Do you have <select class="word-sel" id="s1-2"><option value="">___</option><option>some</option><option>any</option><option>no</option></select> cheese? 🧀</div>
+      <div class="s-row" id="t1r3"><span class="row-num">3.</span> I don't want <select class="word-sel" id="s1-3"><option value="">___</option><option>some</option><option>any</option><option>no</option></select> tomatoes. 🍅</div>
+      <div class="s-row" id="t1r4"><span class="row-num">4.</span> There is <select class="word-sel" id="s1-4"><option value="">___</option><option>some</option><option>any</option><option>no</option></select> butter on the plate. 🧈</div>
+      <div class="s-row" id="t1r5"><span class="row-num">5.</span> Is there <select class="word-sel" id="s1-5"><option value="">___</option><option>some</option><option>any</option><option>no</option></select> ketchup left? 🫙</div>
+      <div class="s-row" id="t1r6"><span class="row-num">6.</span> There are <select class="word-sel" id="s1-6"><option value="">___</option><option>some</option><option>any</option><option>no</option></select> fries in the bag. 🍟</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-1" onclick="checkDropdowns(1,
+        ['s1-1','s1-2','s1-3','s1-4','s1-5','s1-6'],
+        ['some','any','any','some','any','no'],
+        ['t1r1','t1r2','t1r3','t1r4','t1r5','t1r6'],
+        'fb-1'
+      )">Check ✔</button>
+      <button class="btn-next" id="nxt-1" onclick="goTo(2)">Next Task →</button>
+      <span class="streak-badge" id="streak-1" style="display:none">🔥 Streak!</span>
+    </div>
+    <div class="feedback-box" id="fb-1"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 2 — TASK 2: Tap the right chip (click to place)
+====================================================== -->
+<div class="slide" id="slide-2">
+  <div class="card" style="--accent:#4CAF50">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🥗</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 2 of 8</div>
+        <div class="task-title">Tap a word, then tap the gap!</div>
+        <div class="task-subtitle">Click a coloured chip, then click the blank</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-blue">
+      <div class="scaffold-icon">👆</div>
+      <div>Step 1: <em>tap</em> a green/blue/red word chip to select it. Step 2: <em>tap the blank</em> (the dashed box) in the sentence to place it there!</div>
+    </div>
+
+    <div class="chip-bank" id="bank-2">
+      <div class="word-chip chip-some" onclick="selectChip(this,'some','2')">SOME</div>
+      <div class="word-chip chip-any"  onclick="selectChip(this,'any','2')">ANY</div>
+      <div class="word-chip chip-no"   onclick="selectChip(this,'no','2')">NO</div>
+      <div class="word-chip chip-some" onclick="selectChip(this,'some','2')">SOME</div>
+      <div class="word-chip chip-any"  onclick="selectChip(this,'any','2')">ANY</div>
+      <div class="word-chip chip-no"   onclick="selectChip(this,'no','2')">NO</div>
+    </div>
+
+    <div class="s-row" id="t2r1"><span class="row-num">1.</span> I want <span class="drop-slot" id="dz2-1" data-ans="some" onclick="placeChip(this,'2')">?</span> orange juice. 🍊</div>
+    <div class="s-row" id="t2r2"><span class="row-num">2.</span> Are there <span class="drop-slot" id="dz2-2" data-ans="any" onclick="placeChip(this,'2')">?</span> grapes in the fridge? 🍇</div>
+    <div class="s-row" id="t2r3"><span class="row-num">3.</span> There is <span class="drop-slot" id="dz2-3" data-ans="no" onclick="placeChip(this,'2')">?</span> sugar in this tea. 🍵</div>
+    <div class="s-row" id="t2r4"><span class="row-num">4.</span> We don't have <span class="drop-slot" id="dz2-4" data-ans="any" onclick="placeChip(this,'2')">?</span> lemons. 🍋</div>
+    <div class="s-row" id="t2r5"><span class="row-num">5.</span> She has <span class="drop-slot" id="dz2-5" data-ans="some" onclick="placeChip(this,'2')">?</span> strawberries. 🍓</div>
+    <div class="s-row" id="t2r6"><span class="row-num">6.</span> There are <span class="drop-slot" id="dz2-6" data-ans="no" onclick="placeChip(this,'2')">?</span> bananas left. 🍌</div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-2" onclick="checkSlots(2,
+        ['dz2-1','dz2-2','dz2-3','dz2-4','dz2-5','dz2-6'],
+        ['t2r1','t2r2','t2r3','t2r4','t2r5','t2r6'],
+        'fb-2'
+      )">Check ✔</button>
+      <button class="btn-next" id="nxt-2" onclick="goTo(3)">Next Task →</button>
+    </div>
+    <div class="feedback-box" id="fb-2"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 3 — TASK 3: True or False?
+====================================================== -->
+<div class="slide" id="slide-3">
+  <div class="card" style="--accent:#29B6F6">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🧐</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 3 of 8</div>
+        <div class="task-title">True or False?</div>
+        <div class="task-subtitle">Is the word used correctly?</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-pink">
+      <div class="scaffold-icon">🔍</div>
+      <div>Read the coloured word. Is it used <em>correctly</em>? Tap <em>✅ True</em> if yes, <em>❌ False</em> if no. If it's wrong, think about what the right word should be!</div>
+    </div>
+
+    <!-- correct=false: uses SOME in question -->
+    <div class="tf-item" id="tf3-1">
+      <div class="tf-sentence">1. Is there <span class="tf-word w-some">SOME</span> pizza left? 🍕</div>
+      <div class="tf-btns">
+        <button class="tf-btn tb-yes" onclick="checkTF('3','1',false,'In a question we use ANY, not SOME!')">✅ True</button>
+        <button class="tf-btn tb-no"  onclick="checkTF('3','1',true,'Yes! Questions need ANY → Is there any pizza left?')">❌ False</button>
+      </div>
+    </div>
+    <!-- correct=true: ANY in negative -->
+    <div class="tf-item" id="tf3-2">
+      <div class="tf-sentence">2. I don't have <span class="tf-word w-any">ANY</span> chocolate. 🍫</div>
+      <div class="tf-btns">
+        <button class="tf-btn tb-yes" onclick="checkTF('3','2',true,'Great! ANY fits perfectly in a negative sentence!')">✅ True</button>
+        <button class="tf-btn tb-no"  onclick="checkTF('3','2',false,'ANY is correct in negative sentences like this one!')">❌ False</button>
+      </div>
+    </div>
+    <!-- correct=false: ANY in positive -->
+    <div class="tf-item" id="tf3-3">
+      <div class="tf-sentence">3. There are <span class="tf-word w-any">ANY</span> cherries on the cake. 🍰</div>
+      <div class="tf-btns">
+        <button class="tf-btn tb-yes" onclick="checkTF('3','3',false,'ANY cannot go in a positive sentence! Use SOME.')">✅ True</button>
+        <button class="tf-btn tb-no"  onclick="checkTF('3','3',true,'Right! Positive sentence → use SOME, not ANY.')">❌ False</button>
+      </div>
+    </div>
+    <!-- correct=true: NO in positive = nothing -->
+    <div class="tf-item" id="tf3-4">
+      <div class="tf-sentence">4. There is <span class="tf-word w-no">NO</span> salt in this soup. 🥣</div>
+      <div class="tf-btns">
+        <button class="tf-btn tb-yes" onclick="checkTF('3','4',true,'Perfect! NO means zero/nothing. Correct here!')">✅ True</button>
+        <button class="tf-btn tb-no"  onclick="checkTF('3','4',false,'NO is fine here — it means there is zero salt!')">❌ False</button>
+      </div>
+    </div>
+    <!-- correct=false: SOME in negative -->
+    <div class="tf-item" id="tf3-5">
+      <div class="tf-sentence">5. We don't have <span class="tf-word w-some">SOME</span> butter. 🧈</div>
+      <div class="tf-btns">
+        <button class="tf-btn tb-yes" onclick="checkTF('3','5',false,'In a negative sentence we need ANY, not SOME!')">✅ True</button>
+        <button class="tf-btn tb-no"  onclick="checkTF('3','5',true,'Yes! Negative sentence → ANY. Not SOME!')">❌ False</button>
+      </div>
+    </div>
+    <!-- correct=true: SOME in positive -->
+    <div class="tf-item" id="tf3-6">
+      <div class="tf-sentence">6. I'd like <span class="tf-word w-some">SOME</span> cake, please! 🎂</div>
+      <div class="tf-btns">
+        <button class="tf-btn tb-yes" onclick="checkTF('3','6',true,'Excellent! SOME is correct in a positive request!')">✅ True</button>
+        <button class="tf-btn tb-no"  onclick="checkTF('3','6',false,'SOME is correct here — it is a positive sentence!')">❌ False</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-next" id="nxt-3" onclick="goTo(4)">Next Task →</button>
+    </div>
+    <div class="feedback-box" id="fb-3"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 4 — TASK 4: Multiple choice (pick correct sentence)
+====================================================== -->
+<div class="slide" id="slide-4">
+  <div class="card" style="--accent:#9C27B0">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🍣</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 4 of 8</div>
+        <div class="task-title">Which sentence is correct?</div>
+        <div class="task-subtitle">Tap the right option — only one is correct!</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-orange">
+      <div class="scaffold-icon">🎯</div>
+      <div>Read all the options carefully. Only <em>one</em> sentence uses SOME / ANY / NO correctly. Think before you tap!</div>
+    </div>
+
+    <div id="mc4-groups"></div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-4" onclick="checkMC(4,'fb-4')">Check ✔</button>
+      <button class="btn-next" id="nxt-4" onclick="goTo(5)">Next Task →</button>
+    </div>
+    <div class="feedback-box" id="fb-4"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 5 — TASK 5: Type it in! (text input)
+====================================================== -->
+<div class="slide" id="slide-5">
+  <div class="card" style="--accent:#FF5722">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">✍️</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 5 of 8</div>
+        <div class="task-title">Type the missing word!</div>
+        <div class="task-subtitle">Write SOME, ANY or NO in the box</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-green">
+      <div class="scaffold-icon">⌨️</div>
+      <div>Type <em>some</em>, <em>any</em>, or <em>no</em> into each box. Small letters are fine! Think: positive ✔, question ?, or negative ✘?</div>
+    </div>
+
+    <div class="s-row" id="t5r1"><span class="row-num">1.</span> There is <input class="text-input" id="ti5-1" placeholder="???"> milk in the bottle. 🥛 (It's there!)</div>
+    <div class="s-row" id="t5r2"><span class="row-num">2.</span> Do you want <input class="text-input" id="ti5-2" placeholder="???"> spaghetti? 🍝</div>
+    <div class="s-row" id="t5r3"><span class="row-num">3.</span> There are <input class="text-input" id="ti5-3" placeholder="???"> eggs in the fridge. 🥚 (Zero!)</div>
+    <div class="s-row" id="t5r4"><span class="row-num">4.</span> She doesn't eat <input class="text-input" id="ti5-4" placeholder="???"> meat. 🥩</div>
+    <div class="s-row" id="t5r5"><span class="row-num">5.</span> Can I have <input class="text-input" id="ti5-5" placeholder="???"> biscuits? 🍪</div>
+    <div class="s-row" id="t5r6"><span class="row-num">6.</span> I put <input class="text-input" id="ti5-6" placeholder="???"> pepper on my pasta. 🌶️ (None at all!)</div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-5" onclick="checkTextInputs(5,
+        ['ti5-1','ti5-2','ti5-3','ti5-4','ti5-5','ti5-6'],
+        ['some','any','no','any','some','no'],
+        ['t5r1','t5r2','t5r3','t5r4','t5r5','t5r6'],
+        'fb-5'
+      )">Check ✔</button>
+      <button class="btn-next" id="nxt-5" onclick="goTo(6)">Next Task →</button>
+    </div>
+    <div class="feedback-box" id="fb-5"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 6 — TASK 6: Sort into columns (categorise)
+====================================================== -->
+<div class="slide" id="slide-6">
+  <div class="card" style="--accent:#009688">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🍱</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 6 of 8</div>
+        <div class="task-title">Sort into the right box!</div>
+        <div class="task-subtitle">Click a sentence, then click the right column</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-blue">
+      <div class="scaffold-icon">📦</div>
+      <div>Each sentence needs <em>SOME</em>, <em>ANY</em>, or <em>NO</em>. Click a sentence chip, then click the matching green / blue / red box to place it!</div>
+    </div>
+
+    <div class="sort-bank" id="sort-bank-6">
+      <div class="sort-chip" id="sc6-1" data-ans="some" onclick="selectSortChip(this,'6')">There are ___ cookies. 🍪 (they're here!)</div>
+      <div class="sort-chip" id="sc6-2" data-ans="any"  onclick="selectSortChip(this,'6')">Is there ___ ice cream? 🍦</div>
+      <div class="sort-chip" id="sc6-3" data-ans="no"   onclick="selectSortChip(this,'6')">There is ___ bread left. 🍞 (zero!)</div>
+      <div class="sort-chip" id="sc6-4" data-ans="some" onclick="selectSortChip(this,'6')">I have ___ pasta. 🍝 (yes!)</div>
+      <div class="sort-chip" id="sc6-5" data-ans="any"  onclick="selectSortChip(this,'6')">We don't have ___ olives. 🫒</div>
+      <div class="sort-chip" id="sc6-6" data-ans="no"   onclick="selectSortChip(this,'6')">There are ___ chips in the bag. 🍟 (empty!)</div>
+    </div>
+
+    <div class="sort-columns">
+      <div class="sort-col col-some" id="col6-some" onclick="dropSortChip(this,'some','6')">
+        <div class="sort-col-head">✔ SOME</div>
+        <div id="col6-some-items"></div>
+      </div>
+      <div class="sort-col col-any" id="col6-any" onclick="dropSortChip(this,'any','6')">
+        <div class="sort-col-head">? / ✘ ANY</div>
+        <div id="col6-any-items"></div>
+      </div>
+      <div class="sort-col col-no" id="col6-no" onclick="dropSortChip(this,'no','6')">
+        <div class="sort-col-head">✔ NO</div>
+        <div id="col6-no-items"></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-6" onclick="checkSort(6,'fb-6')">Check ✔</button>
+      <button class="btn-next" id="nxt-6" onclick="goTo(7)">Next Task →</button>
+    </div>
+    <div class="feedback-box" id="fb-6"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 7 — TASK 7: Build the sentence (word order + some/any/no)
+====================================================== -->
+<div class="slide" id="slide-7">
+  <div class="card" style="--accent:#F06292">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🥐</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 7 of 8</div>
+        <div class="task-title">Fill ALL the gaps!</div>
+        <div class="task-subtitle">Each sentence has TWO blanks — pick both!</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-green">
+      <div class="scaffold-icon">🧩</div>
+      <div>Every sentence below is missing <em>TWO words</em>. Use the drop-down menus to fill in the right SOME / ANY / NO <strong>and</strong> the right food word!</div>
+    </div>
+
+    <div class="s-row" id="t7r1">
+      <span class="row-num">1.</span>
+      There are
+      <select class="word-sel" id="s7-1a"><option value="">___</option><option>some</option><option>any</option><option>no</option></select>
+      <select class="word-sel" id="s7-1b" style="width:110px"><option value="">___</option><option>eggs</option><option>butter</option><option>pizza</option></select>
+      in the bowl. 🥚
+    </div>
+    <div class="s-row" id="t7r2">
+      <span class="row-num">2.</span>
+      Is there
+      <select class="word-sel" id="s7-2a"><option value="">___</option><option>some</option><option>any</option><option>no</option></select>
+      <select class="word-sel" id="s7-2b" style="width:110px"><option value="">___</option><option>milk</option><option>chips</option><option>soup</option></select>
+      in the cup? ☕
+    </div>
+    <div class="s-row" id="t7r3">
+      <span class="row-num">3.</span>
+      She doesn't want
+      <select class="word-sel" id="s7-3a"><option value="">___</option><option>some</option><option>any</option><option>no</option></select>
+      <select class="word-sel" id="s7-3b" style="width:110px"><option value="">___</option><option>onions</option><option>cake</option><option>juice</option></select>
+      . 🧅
+    </div>
+    <div class="s-row" id="t7r4">
+      <span class="row-num">4.</span>
+      There is
+      <select class="word-sel" id="s7-4a"><option value="">___</option><option>some</option><option>any</option><option>no</option></select>
+      <select class="word-sel" id="s7-4b" style="width:110px"><option value="">___</option><option>bread</option><option>sushi</option><option>cereal</option></select>
+      on the table. 🥖 (Zero!)
+    </div>
+    <div class="s-row" id="t7r5">
+      <span class="row-num">5.</span>
+      Have you got
+      <select class="word-sel" id="s7-5a"><option value="">___</option><option>some</option><option>any</option><option>no</option></select>
+      <select class="word-sel" id="s7-5b" style="width:110px"><option value="">___</option><option>honey</option><option>pasta</option><option>rice</option></select>
+      ? 🍯
+    </div>
+    <div class="s-row" id="t7r6">
+      <span class="row-num">6.</span>
+      I'd like
+      <select class="word-sel" id="s7-6a"><option value="">___</option><option>some</option><option>any</option><option>no</option></select>
+      <select class="word-sel" id="s7-6b" style="width:110px"><option value="">___</option><option>soup</option><option>milk</option><option>chips</option></select>
+      , please! 🥣
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-7" onclick="checkDouble7('fb-7')">Check ✔</button>
+      <button class="btn-next" id="nxt-7" onclick="goTo(8)">Next Task →</button>
+    </div>
+    <div class="feedback-box" id="fb-7"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 8 — TASK 8: Reorder — click words to build sentence
+====================================================== -->
+<div class="slide" id="slide-8">
+  <div class="card" style="--accent:#FFC107">
+    <div class="card-stripe"></div>
+    <div class="task-header">
+      <div class="task-icon">🍩</div>
+      <div class="task-meta">
+        <div class="task-badge">Task 8 of 8 — FINAL!</div>
+        <div class="task-title">Tap to build the sentence!</div>
+        <div class="task-subtitle">Click words in the right order</div>
+      </div>
+    </div>
+
+    <div class="scaffold scaffold-orange">
+      <div class="scaffold-icon">🏗️</div>
+      <div>You will see scrambled words. Click them <em>in the right order</em> to build the correct sentence. Tap a placed word to remove it back to the bank!</div>
+    </div>
+
+    <div id="reorder-container"></div>
+
+    <div class="btn-row">
+      <button class="btn-check" id="chk-8" onclick="checkReorder('fb-8')">Check ✔</button>
+      <button class="btn-next" id="nxt-8" onclick="goTo(9)">See Results! 🏆</button>
+    </div>
+    <div class="feedback-box" id="fb-8"></div>
+  </div>
+</div>
+
+<!-- ======================================================
+     SLIDE 9 — FINAL SCREEN
+====================================================== -->
+<div class="slide" id="slide-9">
+  <div class="card" style="--accent:#F5A623">
+    <div class="card-stripe"></div>
+    <div class="final-wrap">
+      <span class="final-icon" id="finalIcon">🏆</span>
+      <div class="final-title" id="finalTitle">Quest Complete!</div>
+      <div class="final-subtitle" id="finalSubtitle">You're a grammar chef! 👨‍🍳</div>
+      <div class="final-stars" id="finalStars">⭐⭐⭐⭐⭐</div>
+      <div class="final-score">Your score: <strong id="finalPts">0</strong> / <span id="finalMax">0</span> points</div>
+
+      <div class="summary-grid">
+        <div class="sum-block sb-green">
+          <div class="sum-word">SOME</div>
+          <div class="sum-desc">✔ Positive sentences<br><em>"There are some cookies."</em></div>
+        </div>
+        <div class="sum-block sb-blue">
+          <div class="sum-word">ANY</div>
+          <div class="sum-desc">? Questions + ✘ Negatives<br><em>"Is there any juice?"</em></div>
+        </div>
+        <div class="sum-block sb-red">
+          <div class="sum-word">NO</div>
+          <div class="sum-desc">✔ Positive, but zero!<br><em>"There is no pizza."</em></div>
+        </div>
+      </div>
+
+      <button class="btn-start" onclick="restartQuest()">🔄 Play Again!</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let score = 0;
+let lives = 3;
+let streak = 0;
+let currentSlide = 0;
+const MAX_SCORE = 8 * 6; // 8 tasks × 6 items
+
+let selectedChipData = {}; // per task-id: {el, val}
+let sortSelectedChip = {};  // per task-id: chip el
+let sortPlacements = {};    // {chipId: colId}
+let tfState = {};           // {taskId-num: answered}
+let tfTaskScores = {};
+let mcSelections = {};
+let reorderState = [];
+let reorderBuilt = [];
+
+// ============================================================
+// FOOD BG
+// ============================================================
+(function(){
+  const emojis = ['🍕','🍔','🍟','🌮','🌯','🥗','🍣','🍜','🍩','🍪','🎂','🍰','🧁','🍫','🍬','🍭','🍇','🍓','🍊','🍋','🍎','🥑','🥦','🍅'];
+  const bg = document.getElementById('foodBg');
+  for(let i=0;i<30;i++){
+    const s = document.createElement('span');
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = (Math.random()*100) + 'vw';
+    s.style.animationDuration = (8 + Math.random()*18) + 's';
+    s.style.animationDelay = (-Math.random()*20) + 's';
+    s.style.fontSize = (16 + Math.random()*20) + 'px';
+    bg.appendChild(s);
+  }
+})();
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goTo(n) {
+  document.getElementById('slide-' + currentSlide).classList.remove('active');
+  currentSlide = n;
+  document.getElementById('slide-' + n).classList.add('active');
+  updateBar(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateBar(n) {
+  const total = 9;
+  const pct = Math.round((n / total) * 100);
+  document.getElementById('topbarFill').style.width = pct + '%';
+  document.getElementById('barPct').textContent = pct + '%';
+  const labels = ['Intro','Task 1','Task 2','Task 3','Task 4','Task 5','Task 6','Task 7','Task 8','Done!'];
+  document.getElementById('barLabel').textContent = labels[n] || 'Done!';
+}
+
+// ============================================================
+// SCORE & LIVES
+// ============================================================
+function addPoints(pts) {
+  score += pts;
+  document.getElementById('topScore').textContent = score;
+  if (pts > 0) showPopup('+' + pts + ' ⭐');
+}
+
+function loseLife() {
+  if (lives <= 0) return;
+  lives--;
+  const h = document.getElementById('h' + (lives + 1));
+  if (h) h.classList.add('lost');
+}
+
+function showPopup(txt) {
+  const el = document.createElement('div');
+  el.className = 'score-popup';
+  el.textContent = txt;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1400);
+}
+
+function showFeedback(id, correct, total, msg) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  if (correct === total) {
+    el.className = 'feedback-box fb-good';
+    el.innerHTML = '🎉 Perfect! ' + correct + '/' + total + ' — You\'re amazing!';
+    streak++;
+  } else if (correct >= Math.ceil(total/2)) {
+    el.className = 'feedback-box fb-ok';
+    el.innerHTML = '👍 Good job! ' + correct + '/' + total + '. ' + (msg||'');
+    streak = 0;
+  } else {
+    el.className = 'feedback-box fb-bad';
+    el.innerHTML = '💪 Keep trying! ' + correct + '/' + total + '. ' + (msg||'');
+    streak = 0;
+    loseLife();
+  }
+}
+
+function showNextBtn(taskNum) {
+  const nxt = document.getElementById('nxt-' + taskNum);
+  const chk = document.getElementById('chk-' + taskNum);
+  if (nxt) nxt.style.display = 'inline-block';
+  if (chk) chk.disabled = true;
+}
+
+// ============================================================
+// TASK 1 — DROPDOWNS
+// ============================================================
+function checkDropdowns(taskNum, selIds, answers, rowIds, fbId) {
+  let correct = 0;
+  selIds.forEach((id, i) => {
+    const sel = document.getElementById(id);
+    const row = document.getElementById(rowIds[i]);
+    const val = sel.value;
+    if (!val) return;
+    sel.disabled = true;
+    if (val === answers[i]) {
+      correct++;
+      sel.classList.add('sel-correct');
+      row.classList.add('row-correct');
+    } else {
+      sel.classList.add('sel-wrong');
+      row.classList.add('row-wrong');
+      setTimeout(() => { row.classList.remove('row-wrong'); }, 600);
+    }
+  });
+  addPoints(correct);
+  showFeedback(fbId, correct, selIds.length, 'Answers: some/any/any/some/any/no');
+  showNextBtn(taskNum);
+}
+
+// ============================================================
+// TASK 2 — CHIP + SLOT
+// ============================================================
+function selectChip(el, val, taskId) {
+  // deselect previous in same task
+  document.querySelectorAll('#bank-' + taskId + ' .word-chip').forEach(c => {
+    c.classList.remove('chip-selected');
+  });
+  if (selectedChipData[taskId] && selectedChipData[taskId].el === el) {
+    selectedChipData[taskId] = null;
+    return;
+  }
+  el.classList.add('chip-selected');
+  selectedChipData[taskId] = { el, val };
+}
+
+function placeChip(slot, taskId) {
+  const data = selectedChipData[taskId];
+  if (!data) return;
+  const val = data.val;
+  slot.textContent = val.toUpperCase();
+  slot.dataset.filled = val;
+  slot.className = 'drop-slot ds-' + val;
+  // mark chip used
+  const chips = document.querySelectorAll('#bank-' + taskId + ' .word-chip:not(.chip-used)');
+  for (const c of chips) {
+    if (c.dataset && c.textContent.toLowerCase() === val) { c.classList.add('chip-used'); break; }
+    // fallback by onclick attr
+    if (c.getAttribute('onclick') && c.getAttribute('onclick').includes("'" + val + "'")) {
+      c.classList.add('chip-used'); break;
+    }
+  }
+  data.el.classList.remove('chip-selected');
+  selectedChipData[taskId] = null;
+}
+
+function checkSlots(taskNum, slotIds, rowIds, fbId) {
+  let correct = 0;
+  slotIds.forEach((id, i) => {
+    const slot = document.getElementById(id);
+    const row = document.getElementById(rowIds[i]);
+    const filled = slot.dataset.filled || '';
+    const ans = slot.dataset.ans;
+    if (filled === ans) {
+      correct++;
+      slot.classList.add('ds-correct');
+      row.classList.add('row-correct');
+    } else {
+      slot.classList.add('ds-wrong');
+      row.classList.add('row-wrong');
+      slot.textContent = ans.toUpperCase() + '✓';
+      slot.className = 'drop-slot ds-' + ans + ' ds-correct';
+      setTimeout(() => row.classList.remove('row-wrong'), 600);
+    }
+  });
+  document.querySelectorAll('#bank-' + taskNum + ' .word-chip').forEach(c => c.style.pointerEvents = 'none');
+  document.querySelectorAll('[id^="dz' + taskNum + '"]').forEach(s => s.onclick = null);
+  addPoints(correct);
+  showFeedback(fbId, correct, slotIds.length, '');
+  showNextBtn(taskNum);
+}
+
+// ============================================================
+// TASK 3 — TRUE / FALSE
+// ============================================================
+function checkTF(taskId, itemNum, userCorrect, explanation) {
+  const key = taskId + '-' + itemNum;
+  if (tfState[key]) return;
+  tfState[key] = true;
+
+  const item = document.getElementById('tf' + taskId + '-' + itemNum);
+  const btns = item.querySelectorAll('.tf-btn');
+  btns.forEach(b => b.disabled = true);
+
+  // which btn did user click? 
+  // userCorrect = true means user clicked the TRUE btn
+  // We need to find which btn was clicked — done via the function call
+  // track by inspecting what was passed
+  if (!tfTaskScores[taskId]) tfTaskScores[taskId] = 0;
+
+  // "true" btn onclick passes: userCorrect=false if answer IS false, userCorrect=true if answer IS true
+  // The SECOND arg to checkTF is whether the user's click is CORRECT
+  if (userCorrect) {
+    tfTaskScores[taskId]++;
+    item.classList.add('tf-correct');
+  } else {
+    item.classList.add('tf-wrong');
+  }
+
+  // show explanation tooltip
+  const tip = document.createElement('div');
+  tip.style.cssText = 'font-size:13px;font-weight:700;margin-top:6px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,0.06);color:#444;';
+  tip.textContent = (userCorrect ? '✅ ' : '❌ ') + explanation;
+  item.appendChild(tip);
+
+  // check if all 6 answered
+  const total = 6;
+  let answered = 0;
+  for (let i = 1; i <= total; i++) {
+    if (tfState[taskId + '-' + i]) answered++;
+  }
+  if (answered === total) {
+    const sc = tfTaskScores[taskId] || 0;
+    addPoints(sc);
+    const fbEl = document.getElementById('fb-' + taskId);
+    fbEl.style.display = 'block';
+    if (sc === total) {
+      fbEl.className = 'feedback-box fb-good';
+      fbEl.textContent = '🎉 Perfect! ' + sc + '/6 — Brilliant!';
+    } else if (sc >= 4) {
+      fbEl.className = 'feedback-box fb-ok';
+      fbEl.textContent = '👍 Good! ' + sc + '/6!';
+    } else {
+      fbEl.className = 'feedback-box fb-bad';
+      fbEl.textContent = '💪 Keep it up! ' + sc + '/6. Review the rules!';
+      loseLife();
+    }
+    showNextBtn(taskId);
+  }
+}
+
+// ============================================================
+// TASK 4 — MULTIPLE CHOICE
+// ============================================================
+const mcData = [
+  {
+    q: '1. 🍦 Choose the correct sentence about ice cream:',
+    opts: [
+      { t: 'Are there some ice cream in the bowl?', c: false },
+      { t: 'There is some ice cream in the bowl.', c: true },
+      { t: 'There is any ice cream in the bowl.', c: false },
+      { t: 'There are no some ice cream.', c: false },
+    ]
+  },
+  {
+    q: '2. 🥕 Choose the correct sentence about carrots:',
+    opts: [
+      { t: 'We don\'t have some carrots.', c: false },
+      { t: 'We don\'t have no carrots.', c: false },
+      { t: 'We don\'t have any carrots.', c: true },
+      { t: 'We don\'t have carrots any.', c: false },
+    ]
+  },
+  {
+    q: '3. 🍓 Choose the correct sentence about strawberries:',
+    opts: [
+      { t: 'Is there some strawberries left?', c: false },
+      { t: 'Are there any strawberries left?', c: true },
+      { t: 'Are there no strawberries left?', c: false },
+      { t: 'Are there some strawberries left?', c: false },
+    ]
+  },
+  {
+    q: '4. 🧁 Choose the correct sentence about cupcakes:',
+    opts: [
+      { t: 'There are any cupcakes on the shelf.', c: false },
+      { t: 'There are cupcakes some on shelf.', c: false },
+      { t: 'There are no cupcakes on the shelf.', c: true },
+      { t: 'There are not any cupcakes on shelf.', c: false },
+    ]
+  },
+  {
+    q: '5. 🥤 Choose the correct sentence about lemonade:',
+    opts: [
+      { t: 'Would you like any lemonade?', c: false },
+      { t: 'Would you like some lemonade?', c: true },
+      { t: 'Would you like no lemonade?', c: false },
+      { t: 'Would you like lemonade some?', c: false },
+    ]
+  },
+  {
+    q: '6. 🍩 Choose the correct sentence about doughnuts:',
+    opts: [
+      { t: 'Mum bought some doughnuts today!', c: true },
+      { t: 'Mum bought any doughnuts today!', c: false },
+      { t: 'Mum bought no doughnuts today!', c: false },
+      { t: 'Mum bought doughnuts some today!', c: false },
+    ]
+  },
+];
+
+(function buildMC(){
+  const container = document.getElementById('mc4-groups');
+  mcData.forEach((item, qi) => {
+    const gid = 'mcg4-' + qi;
+    const div = document.createElement('div');
+    div.style.marginBottom = '16px';
+    div.innerHTML = `<p style="font-size:15px;font-weight:700;color:#444;margin-bottom:8px;">${item.q}</p>`;
+    const grid = document.createElement('div');
+    grid.className = 'opt-grid';
+    grid.id = gid;
+    item.opts.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt.t;
+      btn.dataset.correct = opt.c ? '1' : '0';
+      btn.dataset.group = gid;
+      btn.onclick = function() {
+        document.querySelectorAll('[data-group="' + gid + '"]').forEach(b => b.classList.remove('opt-correct','opt-wrong'));
+        mcSelections[gid] = { btn: this, correct: opt.c };
+        this.style.borderColor = 'var(--accent)';
+        this.style.background = '#FFF9EE';
+      };
+      grid.appendChild(btn);
+    });
+    div.appendChild(grid);
+    container.appendChild(div);
+  });
+})();
+
+function checkMC(taskNum, fbId) {
+  let correct = 0;
+  mcData.forEach((item, qi) => {
+    const gid = 'mcg4-' + qi;
+    const sel = mcSelections[gid];
+    const btns = document.querySelectorAll('[data-group="' + gid + '"]');
+    btns.forEach(b => b.disabled = true);
+    if (sel) {
+      if (sel.correct) {
+        correct++;
+        sel.btn.classList.add('opt-correct');
+      } else {
+        sel.btn.classList.add('opt-wrong');
+        // show correct
+        btns.forEach(b => { if (b.dataset.correct === '1') b.classList.add('opt-correct'); });
+      }
+    } else {
+      btns.forEach(b => { if (b.dataset.correct === '1') b.classList.add('opt-correct'); });
+    }
+  });
+  addPoints(correct);
+  showFeedback(fbId, correct, 6, '');
+  showNextBtn(taskNum);
+}
+
+// ============================================================
+// TASK 5 — TEXT INPUT
+// ============================================================
+function checkTextInputs(taskNum, inputIds, answers, rowIds, fbId) {
+  let correct = 0;
+  inputIds.forEach((id, i) => {
+    const inp = document.getElementById(id);
+    const row = document.getElementById(rowIds[i]);
+    const val = inp.value.trim().toLowerCase();
+    inp.disabled = true;
+    if (val === answers[i]) {
+      correct++;
+      inp.classList.add('ti-correct');
+      row.classList.add('row-correct');
+    } else {
+      inp.classList.add('ti-wrong');
+      row.classList.add('row-wrong');
+      inp.value = answers[i];
+      setTimeout(() => row.classList.remove('row-wrong'), 600);
+    }
+  });
+  addPoints(correct);
+  showFeedback(fbId, correct, inputIds.length, 'Answers: some / any / no / any / some / no');
+  showNextBtn(taskNum);
+}
+
+// ============================================================
+// TASK 6 — SORT INTO COLUMNS
+// ============================================================
+function selectSortChip(el, taskId) {
+  document.querySelectorAll('#sort-bank-' + taskId + ' .sort-chip').forEach(c => c.style.outline = '');
+  if (sortSelectedChip[taskId] === el) { sortSelectedChip[taskId] = null; return; }
+  sortSelectedChip[taskId] = el;
+  el.style.outline = '3px solid ' + (el.dataset.ans === 'some' ? '#43A047' : el.dataset.ans === 'any' ? '#1E88E5' : '#E53935');
+}
+
+function dropSortChip(colEl, colVal, taskId) {
+  const chip = sortSelectedChip[taskId];
+  if (!chip) return;
+  chip.style.outline = '';
+  sortSelectedChip[taskId] = null;
+  const chipId = chip.id;
+  sortPlacements[chipId] = colVal;
+
+  // move chip visually
+  chip.classList.remove('in-some','in-any','in-no');
+  chip.classList.add('in-' + colVal);
+  const targetItems = document.getElementById('col6-' + colVal + '-items');
+  targetItems.appendChild(chip);
+  chip.onclick = function(){ returnSortChip(this, taskId); };
+}
+
+function returnSortChip(chip, taskId) {
+  const chipId = chip.id;
+  delete sortPlacements[chipId];
+  chip.classList.remove('in-some','in-any','in-no');
+  chip.style.outline = '';
+  document.getElementById('sort-bank-' + taskId).appendChild(chip);
+  chip.onclick = function(){ selectSortChip(this, taskId); };
+}
+
+function checkSort(taskNum, fbId) {
+  let correct = 0;
+  const chips = document.querySelectorAll('[id^="sc6-"]');
+  chips.forEach(chip => {
+    const ans = chip.dataset.ans;
+    const placed = sortPlacements[chip.id];
+    if (placed === ans) {
+      correct++;
+      chip.classList.add('sc-correct');
+    } else {
+      chip.classList.add('sc-wrong');
+    }
+    chip.onclick = null;
+  });
+  addPoints(correct);
+  showFeedback(fbId, correct, 6, 'SOME: cookies/pasta | ANY: ice cream?/no olives | NO: no bread/no chips');
+  showNextBtn(taskNum);
+}
+
+// ============================================================
+// TASK 7 — DOUBLE DROPDOWN
+// ============================================================
+const t7Answers = [
+  { a: 'some', b: 'eggs' },
+  { a: 'any',  b: 'milk' },
+  { a: 'any',  b: 'onions' },
+  { a: 'no',   b: 'bread' },
+  { a: 'any',  b: 'honey' },
+  { a: 'some', b: 'soup' },
+];
+
+function checkDouble7(fbId) {
+  let correct = 0;
+  const rows = ['t7r1','t7r2','t7r3','t7r4','t7r5','t7r6'];
+  t7Answers.forEach((ans, i) => {
+    const selA = document.getElementById('s7-' + (i+1) + 'a');
+    const selB = document.getElementById('s7-' + (i+1) + 'b');
+    const row = document.getElementById(rows[i]);
+    selA.disabled = true; selB.disabled = true;
+    const okA = selA.value === ans.a;
+    const okB = selB.value === ans.b;
+    if (okA && okB) {
+      correct++;
+      selA.classList.add('sel-correct');
+      selB.classList.add('sel-correct');
+      row.classList.add('row-correct');
+    } else {
+      if (!okA) selA.classList.add('sel-wrong');
+      else selA.classList.add('sel-correct');
+      if (!okB) selB.classList.add('sel-wrong');
+      else selB.classList.add('sel-correct');
+      row.classList.add('row-wrong');
+      setTimeout(() => row.classList.remove('row-wrong'), 600);
+    }
+  });
+  addPoints(correct);
+  showFeedback(fbId, correct, 6, 'Answers: some eggs / any milk / any onions / no bread / any honey / some soup');
+  showNextBtn(7);
+}
+
+// ============================================================
+// TASK 8 — REORDER (click words to build sentence)
+// ============================================================
+const reorderSentences = [
+  { words: ['There','are','some','grapes','in','the','bowl'], correct: 'There are some grapes in the bowl' },
+  { words: ['Is','there','any','rice','left'], correct: 'Is there any rice left' },
+  { words: ['We','have','no','butter','at','home'], correct: 'We have no butter at home' },
+  { words: ['She','doesn\'t','eat','any','fish'], correct: 'She doesn\'t eat any fish' },
+  { words: ['I','want','some','hot','chocolate'], correct: 'I want some hot chocolate' },
+  { words: ['There','is','no','salt','in','the','soup'], correct: 'There is no salt in the soup' },
+];
+
+// Only show 3 sentences in reorder to keep it manageable
+const reorderActive = reorderSentences.slice(0, 3);
+
+(function buildReorder(){
+  const container = document.getElementById('reorder-container');
+  reorderState = reorderActive.map((s, si) => ({
+    id: si,
+    words: [...s.words].sort(() => Math.random() - 0.5),
+    correct: s.correct,
+    built: [],
+    bankEl: null,
+    slotsEl: null,
+  }));
+
+  reorderState.forEach((item, si) => {
+    const wrap = document.createElement('div');
+    wrap.style.marginBottom = '18px';
+
+    const label = document.createElement('p');
+    label.style.cssText = 'font-size:14px;font-weight:700;color:#888;margin-bottom:6px;';
+    label.textContent = 'Sentence ' + (si + 1) + ':';
+    wrap.appendChild(label);
+
+    // slots
+    const slotsRow = document.createElement('div');
+    slotsRow.className = 'reorder-slots';
+    slotsRow.id = 'slots-' + si;
+    item.slotsEl = slotsRow;
+    wrap.appendChild(slotsRow);
+
+    // bank
+    const bank = document.createElement('div');
+    bank.className = 'reorder-bank';
+    bank.id = 'robank-' + si;
+    item.bankEl = bank;
+
+    item.words.forEach((w, wi) => {
+      const chip = document.createElement('div');
+      chip.className = 'order-item';
+      chip.textContent = w;
+      chip.dataset.word = w;
+      chip.dataset.si = si;
+      chip.onclick = function() { addWordToSlot(si, w, this); };
+      bank.appendChild(chip);
+    });
+
+    wrap.appendChild(bank);
+    container.appendChild(wrap);
+
+    // init slots (empty)
+    updateSlots(si);
+  });
+})();
+
+function addWordToSlot(si, word, chipEl) {
+  chipEl.style.display = 'none';
+  reorderState[si].built.push({ word, chipEl });
+  updateSlots(si);
+}
+
+function removeWordFromSlot(si, idx) {
+  const item = reorderState[si].built.splice(idx, 1)[0];
+  item.chipEl.style.display = '';
+  updateSlots(si);
+}
+
+function updateSlots(si) {
+  const item = reorderState[si];
+  const row = item.slotsEl;
+  row.innerHTML = '';
+  const needed = item.correct.split(' ').length;
+  for (let i = 0; i < needed; i++) {
+    const slot = document.createElement('div');
+    if (i < item.built.length) {
+      slot.className = 'reorder-slot rs-filled';
+      slot.textContent = item.built[i].word;
+      const idx = i;
+      slot.onclick = function() { removeWordFromSlot(si, idx); };
+    } else {
+      slot.className = 'reorder-slot';
+      slot.textContent = '___';
+    }
+    row.appendChild(slot);
+  }
+}
+
+function checkReorder(fbId) {
+  let correct = 0;
+  reorderState.forEach((item, si) => {
+    const built = item.built.map(b => b.word).join(' ');
+    const slots = item.slotsEl.querySelectorAll('.reorder-slot');
+    const isCorrect = (built === item.correct);
+    if (isCorrect) {
+      correct++;
+      slots.forEach(s => s.classList.add('rs-correct'));
+    } else {
+      slots.forEach(s => s.classList.add('rs-wrong'));
+      setTimeout(() => {
+        slots.forEach(s => s.classList.remove('rs-wrong'));
+      }, 600);
+    }
+  });
+  addPoints(correct * 2); // bonus x2 for reorder
+  showFeedback(fbId, correct, 3, 'Correct: 1. some grapes | 2. any rice | 3. no butter');
+  showNextBtn(8);
+}
+
+// ============================================================
+// FINAL SCREEN
+// ============================================================
+function goTo(n) {
+  document.getElementById('slide-' + currentSlide).classList.remove('active');
+  currentSlide = n;
+  document.getElementById('slide-' + n).classList.add('active');
+  updateBar(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (n === 9) showFinal();
+}
+
+function showFinal() {
+  document.getElementById('finalPts').textContent = score;
+  document.getElementById('finalMax').textContent = MAX_SCORE + 6; // reorder bonus
+  const pct = score / (MAX_SCORE);
+  let stars, title, sub, icon;
+  if (pct >= 0.9)      { stars='⭐⭐⭐⭐⭐'; title='Amazing Chef!'; sub='You know SOME, ANY & NO perfectly!'; icon='🏆'; }
+  else if (pct >= 0.7) { stars='⭐⭐⭐⭐'; title='Great Cook!'; sub='Almost perfect — try again for 5 stars!'; icon='🥇'; }
+  else if (pct >= 0.5) { stars='⭐⭐⭐'; title='Good Try!'; sub='Review the rules and play again!'; icon='🥈'; }
+  else                 { stars='⭐⭐'; title='Keep Cooking!'; sub='Read the theory again — you can do it!'; icon='📚'; }
+  document.getElementById('finalStars').textContent = stars;
+  document.getElementById('finalTitle').textContent = title;
+  document.getElementById('finalSubtitle').textContent = sub;
+  document.getElementById('finalIcon').textContent = icon;
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#E8401C','#F5A623','#4CAF50','#29B6F6','#9C27B0','#F06292','#FFC107'];
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.width = (6 + Math.random()*8) + 'px';
+    el.style.height = (6 + Math.random()*8) + 'px';
+    el.style.animationDuration = (2 + Math.random()*3) + 's';
+    el.style.animationDelay = (Math.random()*2) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+// ============================================================
+// RESTART
+// ============================================================
+function restartQuest() {
+  score = 0; lives = 3; streak = 0;
+  selectedChipData = {}; sortSelectedChip = {}; sortPlacements = {};
+  tfState = {}; tfTaskScores = {}; mcSelections = {};
+  document.getElementById('topScore').textContent = '0';
+  ['h1','h2','h3'].forEach(id => document.getElementById(id).classList.remove('lost'));
+  document.getElementById('topbarFill').style.width = '0%';
+  document.getElementById('barPct').textContent = '0%';
+
+  // Reset slides - reload is cleanest
+  location.reload();
+}
+</script>
+</body>
+</html>
